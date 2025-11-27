@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Rajveer's Game</title>
+    <style>
+        body {
+            margin: 0;
+            background: #70c5ce;
+            font-family: Arial, sans-serif;
+            text-align: center;
+        }
+        h1 {
+            color: white;
+            margin-top: 20px;
+            font-size: 40px;
+            text-shadow: 2px 2px 4px #000;
+        }
+        canvas {
+            background: #4ec0ca;
+            display: block;
+            margin: 20px auto;
+            border: 3px solid #fff;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Rajveer's Game</h1>
+    <canvas id="gameCanvas" width="400" height="500"></canvas>
+
+    <script>
+        const canvas = document.getElementById("gameCanvas");
+        const ctx = canvas.getContext("2d");
+
+        // Bird
+        let birdX = 50;
+        let birdY = 150;
+        let birdVelocity = 0;
+        const gravity = 0.3;
+        const jump = -6;
+
+        // Pipes
+        let pipes = [];
+        const pipeWidth = 50;
+        const gap = 130;
+
+        function addPipe() {
+            let topHeight = Math.floor(Math.random() * 250) + 50;
+            pipes.push({
+                x: canvas.width,
+                top: topHeight,
+                bottom: topHeight + gap
+            });
+        }
+
+        document.addEventListener("keydown", () => {
+            birdVelocity = jump;
+        });
+        document.addEventListener("click", () => {
+            birdVelocity = jump;
+        });
+
+        function gameLoop() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Bird movement
+            birdVelocity += gravity;
+            birdY += birdVelocity;
+
+            ctx.fillStyle = "yellow";
+            ctx.beginPath();
+            ctx.arc(birdX, birdY, 12, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Pipes movement
+            for (let i = 0; i < pipes.length; i++) {
+                pipes[i].x -= 2;
+
+                ctx.fillStyle = "green";
+                // Top pipe
+                ctx.fillRect(pipes[i].x, 0, pipeWidth, pipes[i].top);
+                // Bottom pipe
+                ctx.fillRect(pipes[i].x, pipes[i].bottom, pipeWidth, canvas.height - pipes[i].bottom);
+
+                // Collision detection
+                if (
+                    birdX + 12 > pipes[i].x &&
+                    birdX - 12 < pipes[i].x + pipeWidth &&
+                    (birdY - 12 < pipes[i].top || birdY + 12 > pipes[i].bottom)
+                ) {
+                    alert("Game Over! Refresh to play again.");
+                    document.location.reload();
+                }
+            }
+
+            // Remove pipes that moved off screen
+            if (pipes.length > 0 && pipes[0].x + pipeWidth < 0) {
+                pipes.shift();
+            }
+
+            // Add new pipes
+            if (pipes.length === 0 || pipes[pipes.length - 1].x < canvas.width - 200) {
+                addPipe();
+            }
+
+            // Check ground or ceiling collision
+            if (birdY > canvas.height || birdY < 0) {
+                alert("Game Over! Refresh to play again.");
+                document.location.reload();
+            }
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        addPipe();
+        gameLoop();
+    </script>
+
+</body>
+</html>
